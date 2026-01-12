@@ -1,0 +1,5 @@
+ 
+[03:13:31] 🚀 智能交易 v96 (撤单逻辑精细化) | 端口: 6666
+[03:13:31] 🔌 正在连接交易所...
+[03:13:31] ❌ OKX 连接失败: okx GET https://www.okx.com/api/v5/asset/currencies
+[03:13:31] ❌ Bitget 连接失败: bitget GET https://api.bitget.com/api/v2/spot/public/coins

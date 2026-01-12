@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOL跟单系统 - 控制面板</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🤖 KOL跟单交易系统</h1>
+            <div class="status-indicator">
+                <span id="ai-status" class="status-badge offline">AI服务器</span>
+                <span id="execution-status" class="status-badge offline">执行服务器</span>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard">📊 仪表盘</button>
+            <button class="tab-btn" data-tab="config">⚙️ 配置</button>
+            <button class="tab-btn" data-tab="messages">💬 消息</button>
+            <button class="tab-btn" data-tab="trades">📈 交易</button>
+            <button class="tab-btn" data-tab="logs">📝 日志</button>
+        </nav>
+
+        <!-- 仪表盘 -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3>服务控制</h3>
+                    <div class="control-buttons">
+                        <button id="start-ai" class="btn btn-success">启动AI服务器</button>
+                        <button id="stop-ai" class="btn btn-danger">停止AI服务器</button>
+                        <button id="start-execution" class="btn btn-success">启动执行服务器</button>
+                        <button id="stop-execution" class="btn btn-danger">停止执行服务器</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>系统状态</h3>
+                    <div id="status-info" class="status-info">
+                        <p>正在加载...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>快速测试</h3>
+                    <div class="test-section">
+                        <input type="text" id="test-kol" placeholder="KOL名称" value="neil">
+                        <textarea id="test-content" placeholder="消息内容">ETH LONG @ 2500, TP 2600, SL 2450</textarea>
+                        <button id="test-webhook" class="btn btn-primary">发送测试消息</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置页面 -->
+        <div id="config" class="tab-content">
+            <div class="config-container">
+                <div class="config-section">
+                    <h3>AI配置</h3>
+                    <div class="form-group">
+                        <label>API Key:</label>
+                        <input type="password" id="api-key" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Base URL:</label>
+                        <input type="text" id="base-url" class="form-input" value="https://geminiapi.top/v1">
+                    </div>
+                    <div class="form-group">
+                        <label>模型名称:</label>
+                        <input type="text" id="model-name" class="form-input" value="gemini-3-pro-preview">
+                    </div>
+                    <div class="form-group">
+                        <label>缓冲时间(秒):</label>
+                        <input type="number" id="buffer-delay" class="form-input" value="60">
+                    </div>
+                    <div class="form-group">
+                        <label>代理地址:</label>
+                        <input type="text" id="proxy-url" class="form-input" value="http://127.0.0.1:7897">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>KOL配置</h3>
+                    <div class="form-group">
+                        <label>优质KOL (权重1.5):</label>
+                        <textarea id="kol-premium" class="form-textarea" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>普通KOL (权重1.0):</label>
+                        <textarea id="kol-ordinary" class="form-textarea" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>平庸KOL (权重0.5):</label>
+                        <textarea id="kol-mediocre" class="form-textarea" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>BTC白名单:</label>
+                        <textarea id="kol-btc-whitelist" class="form-textarea" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>交易配置</h3>
+                    <div class="form-group">
+                        <label>基础仓位比例:</label>
+                        <input type="number" id="base-position-pct" class="form-input" step="0.01" value="0.04">
+                    </div>
+                    <div class="form-group">
+                        <label>主流币最大杠杆:</label>
+                        <input type="number" id="max-lev-mainstream" class="form-input" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>山寨币最大杠杆:</label>
+                        <input type="number" id="max-lev-altcoin" class="form-input" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>追单阈值(%):</label>
+                        <input type="number" id="chase-threshold" class="form-input" step="0.01" value="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>默认止损比例(%):</label>
+                        <input type="number" id="default-sl-pct" class="form-input" step="0.01" value="0.07">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>交易所配置</h3>
+                    <div class="exchange-config">
+                        <div class="exchange-item">
+                            <h4>OKX</h4>
+                            <label>
+                                <input type="checkbox" id="okx-enabled"> 启用
+                            </label>
+                            <input type="text" id="okx-apikey" placeholder="API Key" class="form-input">
+                            <input type="password" id="okx-secret" placeholder="Secret" class="form-input">
+                            <input type="password" id="okx-password" placeholder="Password" class="form-input">
+                        </div>
+                        <div class="exchange-item">
+                            <h4>Bitget</h4>
+                            <label>
+                                <input type="checkbox" id="bitget-enabled"> 启用
+                            </label>
+                            <input type="text" id="bitget-apikey" placeholder="API Key" class="form-input">
+                            <input type="password" id="bitget-secret" placeholder="Secret" class="form-input">
+                            <input type="password" id="bitget-password" placeholder="Password" class="form-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="config-actions">
+                    <button id="save-config" class="btn btn-primary">保存配置</button>
+                    <button id="load-config" class="btn btn-secondary">重新加载</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 消息页面 -->
+        <div id="messages" class="tab-content">
+            <div class="messages-container">
+                <div class="messages-header">
+                    <h3>消息列表</h3>
+                    <button id="refresh-messages" class="btn btn-secondary">刷新</button>
+                </div>
+                <div id="messages-list" class="messages-list">
+                    <p>正在加载消息...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 交易页面 -->
+        <div id="trades" class="tab-content">
+            <div class="trades-container">
+                <div class="trades-header">
+                    <h3>交易记录</h3>
+                    <button id="refresh-trades" class="btn btn-secondary">刷新</button>
+                </div>
+                <div id="trades-list" class="trades-list">
+                    <p>正在加载交易记录...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日志页面 -->
+        <div id="logs" class="tab-content">
+            <div class="logs-container">
+                <div class="logs-header">
+                    <h3>实时日志</h3>
+                    <button id="clear-logs" class="btn btn-danger">清空</button>
+                </div>
+                <div id="logs-content" class="logs-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

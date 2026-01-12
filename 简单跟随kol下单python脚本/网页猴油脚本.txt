@@ -1,0 +1,119 @@
+// ==UserScript==
+// @name         Discord 消息转发器 (v1.7 强力时效版)
+// @namespace    http://tampermonkey.net/
+// @version      1.7
+// @description  增加绝对时间过滤(只发2分钟内新消息)，修复连续发言名字丢失
+// @author       Gemini User
+// @match        https://discord.com/*
+// @grant        GM_xmlhttpRequest
+// @connect      127.0.0.1
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // ================= 配置区域 =================
+    const LOCAL_SERVER_URL = "http://127.0.0.1:5555/webhook";
+    const MAX_AGE_SECONDS = 120; // ⚡ 只转发最近 120 秒内的消息 (超时忽略)
+    // ===========================================
+
+    console.log(`🟢 [v1.7] 强力时效版启动! (只看 ${MAX_AGE_SECONDS}s 内新消息)`);
+
+    let processedHashes = new Set();
+    let lastKnownAuthor = "Unknown"; // 记忆上一个发言人
+
+    function sendToPython(author, content, imageUrls) {
+        // 生成指纹
+        let hash = `${author}|${content}|${imageUrls.join(',')}`;
+
+        // 1. 本地去重 (防止短时间内重复请求)
+        if (processedHashes.has(hash)) return;
+        processedHashes.add(hash);
+        // 保持 Set 大小，防止内存溢出
+        if (processedHashes.size > 100) {
+            const firstItem = processedHashes.values().next().value;
+            processedHashes.delete(firstItem);
+        }
+
+        console.log(`⚡ 捕获: [${author}] ${content.substring(0, 15)}...`);
+
+        GM_xmlhttpRequest({
+            method: "POST",
+            url: LOCAL_SERVER_URL,
+            headers: { "Content-Type": "application/json" },
+            data: JSON.stringify({
+                author: author,
+                content: content,
+                images: imageUrls,
+                timestamp: new Date().toISOString()
+            }),
+            onerror: function(e) { console.error("❌ Python 连接失败 (请检查 ai_brain.py 是否启动)", e); }
+        });
+    }
+
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            mutation.addedNodes.forEach((node) => {
+                if (node.nodeType === 1) {
+                    let msgNode = null;
+                    if (node.matches('li[class*="messageListItem"]')) {
+                        msgNode = node;
+                    } else {
+                        msgNode = node.querySelector('li[class*="messageListItem"]');
+                    }
+
+                    if (msgNode) {
+                        // =================================================
+                        // 🔥 核心逻辑：绝对时间过滤 (解决幽灵消息的终极方案)
+                        // =================================================
+                        let timeNode = msgNode.querySelector('time');
+                        if (timeNode) {
+                            let msgTimestamp = new Date(timeNode.getAttribute('datetime')).getTime();
+                            let now = Date.now();
+                            let diffSeconds = (now - msgTimestamp) / 1000;
+
+                            // 如果消息是 2分钟以前发的，说明是历史记录/DOM重绘，直接跳过！
+                            if (diffSeconds > MAX_AGE_SECONDS) {
+                                // console.log(`⚪ 忽略旧消息 (${Math.round(diffSeconds)}秒前)`);
+                                return;
+                            }
+                        } else {
+                            // 如果找不到时间标签，稳妥起见，视为旧消息或者不确定的消息，稍微放宽一点限制或者直接处理
+                            // 通常新消息一定会有 time 标签
+                        }
+
+                        // --- 提取内容 ---
+                        let contentDiv = msgNode.querySelector('[id^="message-content"]');
+                        let text = contentDiv ? contentDiv.innerText : "";
+
+                        // --- 提取作者 (记忆逻辑) ---
+                        let authorSpan = msgNode.querySelector('span[class*="username"]');
+                        let currentAuthor = authorSpan ? authorSpan.innerText : null;
+
+                        if (currentAuthor) {
+                            lastKnownAuthor = currentAuthor; // 更新记忆
+                        } else {
+                            currentAuthor = lastKnownAuthor; // 使用记忆
+                        }
+
+                        // --- 提取图片 ---
+                        let imageUrls = [];
+                        msgNode.querySelectorAll('a[href*="discordapp"]').forEach(a => {
+                            if (/\.(jpg|jpeg|png|webp)/i.test(a.href)) imageUrls.push(a.href);
+                        });
+                        // 图片去重
+                        imageUrls = [...new Set(imageUrls)];
+
+                        // 发送
+                        if (text || imageUrls.length > 0) {
+                            sendToPython(currentAuthor, text, imageUrls);
+                        }
+                    }
+                }
+            });
+        });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+})();

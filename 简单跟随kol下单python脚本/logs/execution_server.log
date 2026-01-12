@@ -1,0 +1,13 @@
+/Users/lee/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+[03:13:31] 🚀 智能交易 v96 (撤单逻辑精细化) | 端口: 6666
+[03:13:31] 🔌 正在连接交易所...
+[03:13:31] ❌ OKX 连接失败: okx GET https://www.okx.com/api/v5/asset/currencies
+[03:13:31] ❌ Bitget 连接失败: bitget GET https://api.bitget.com/api/v2/spot/public/coins
+ * Serving Flask app 'execution_server'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:6666
+ * Running on http://192.168.3.151:6666
+[33mPress CTRL+C to quit[0m
